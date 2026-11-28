@@ -1,7 +1,7 @@
 // Facts about the NeoSatoshi card recognition API that the server relies on.
 
 export const SERVER_NAME = "neosatoshi-card-recognition";
-export const SERVER_VERSION = "0.10.0";
+export const SERVER_VERSION = "0.11.0";
 
 /** The detection endpoint. */
 export const API_ENDPOINT = "https://europe-west1-neosatoshi.cloudfunctions.net/detectApi";
@@ -17,18 +17,18 @@ export const DEMO_API_KEY = "nsk_live_9c253fbed995042a98280ad13e5c47d3c4a59c9b4f
 
 export const REQUEST_TIMEOUT_MS = 120_000;
 export const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
-/** Football and basketball photos go to their own recognizer, which takes at most 4 MB. */
+/** Football, basketball and wrestling photos go to their own recognizer, which takes at most 4 MB. */
 export const FOOTBALL_MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
-export const TCG_VALUES = ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "riftbound", "football", "basketball"] as const;
+export const TCG_VALUES = ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "riftbound", "football", "basketball", "wrestling"] as const;
 export type Tcg = (typeof TCG_VALUES)[number];
 
 /** The games of the card search API (search, lookup, corrections): every game but Riftbound, which is detection only (400 unsupported_tcg). */
-export const SEARCH_TCG_VALUES = ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "football", "basketball"] as const;
+export const SEARCH_TCG_VALUES = ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "football", "basketball", "wrestling"] as const;
 
-/** Sports cards (football, basketball): own recognizer, player instead of a card name, no prices, no images, no corrections. */
+/** Sports cards (football, basketball, wrestling): own recognizer, player (wrestling: the ring name) instead of a card name, no prices, no images, no corrections. */
 export function isSport(tcg: unknown): boolean {
-  return tcg === "football" || tcg === "basketball";
+  return tcg === "football" || tcg === "basketball" || tcg === "wrestling";
 }
 
 /** The image size limit for a game. */
@@ -80,6 +80,12 @@ export const SUPPORTED_GAMES = {
       languages: ["none (basketball cards have no card language)"],
       cards_per_photo: "several card fronts (binder pages work, best up to about 20 cards; at most 4 MB)",
     },
+    {
+      tcg: "wrestling",
+      name: "Wrestling cards: WWE, Topps and Panini",
+      languages: ["none (wrestling cards have no card language)"],
+      cards_per_photo: "several card fronts (binder pages work, best up to about 20 cards; at most 4 MB)",
+    },
   ],
   limits: {
     image_formats: ["JPEG", "PNG"],
@@ -88,9 +94,11 @@ export const SUPPORTED_GAMES = {
     demo_key: "10 detections per day per network, no signup",
     billing: "own keys: one credit per detected card; images without a card are not charged",
     football:
-      "player, release (set, number), season, subset, teams, rookie flag and the suggested parallel with print run; no prices and no images yet; about 6 to 25 seconds per photo; 5 football or basketball photos in progress per key",
+      "player, release (set, number), season, subset, teams, rookie flag and the suggested parallel with print run; no prices and no images yet; about 6 to 25 seconds per photo; 5 football, basketball or wrestling photos in progress per key",
     basketball:
       "works like football (same fields, card_id bk-...); NBA cards from Panini and Topps, mainly seasons 2018-19 to 2026-27 plus some older releases, and Panini EuroLeague sets from 2023-24; not WNBA, college, G League or NBL",
+    wrestling:
+      "works like football (same fields, card_id wr-...): the player is the wrestler's ring name as printed, teams the brand (Raw, SmackDown, NXT, Legend), season the printed year (e.g. 2025), rookie only where printed; WWE cards from Topps 2025-2026 (Chrome, Sapphire, LogoFractor, Cosmic Chrome, Finest, Universe, Royalty, Exalted, Stadium Club, Cactus Jack) and Panini 2022-2024 (Prizm incl. Under Card, Select, Revolution, Chronicles, Donruss Elite, Three Count, Photogenic, Impeccable, Immaculate, Flawless, National Treasures, NXT); not AEW, Slam Attax, older Topps or WWF",
     digimon:
       "recognised by card number and name; alternative arts share the number, the printing comes from the picture or is picked from the alternatives (print_unconfirmed); Cardmarket prices (EUR) for English and Japanese printings, TCGplayer (USD) for English only",
     cyberpunk:
@@ -98,7 +106,7 @@ export const SUPPORTED_GAMES = {
     riftbound:
       "detection only: search_cards, get_card and correct_card do not cover Riftbound (tcg riftbound there is 400 unsupported_tcg, review.search is always null); the printing is the set code + printed number (print_id OGN-066, OGN-066a alternate art, OGN-299* signed, card_id rb-OGN-066), variant names Overnumbered, Signature, Prize Wall or Best Of; when the photo cannot tell the printing, card_id is rb-c-<card_key> without a price and the printings come as alternatives, each priced (print_unconfirmed), to pick yourself; Common and Uncommon exist normal and foil (finish says normal, the photo does not tell them apart: take prices.cardmarket_foil for a foil copy), Rare and above foil only; English prints are priced, Cardmarket (EUR) and TCGplayer (USD) for both finishes; French and Chinese prints are recognized (card_id rb-fr-..., rb-zh-...) without a price, review reason language_not_listed",
     card_search:
-      "search_cards and get_card: 0.5 credits per call that returns a card, nothing for no result; correction searches and correct_card are free; demo key: 10 searches and 3 lookups per day per network; football and basketball lookups need the ref of a search result (24 hours); not for Riftbound (detection only)",
+      "search_cards and get_card: 0.5 credits per call that returns a card, nothing for no result; correction searches and correct_card are free; demo key: 10 searches and 3 lookups per day per network; football, basketball and wrestling lookups need the ref of a search result (24 hours); not for Riftbound (detection only)",
   },
   not_supported: ["card condition grading"],
   docs: "https://neosatoshi.com/developers/detection-api",

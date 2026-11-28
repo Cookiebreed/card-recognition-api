@@ -49,7 +49,7 @@ function graded(card: Obj): string | null {
   return `graded ${[g.grader ?? "unknown grader", g.grade].filter(Boolean).join(" ")}`;
 }
 
-/** Football and basketball cards: player, release, parallel; no Cardmarket id and no prices. */
+/** Football, basketball and wrestling cards: player, release, parallel; no Cardmarket id and no prices. */
 function summarizeSport(card: Obj, index: number, requestId: string | null): string {
   const set: Obj = card.set ?? {};
   const parts: string[] = [`${lead(card, index)}${card.name ?? "(unknown)"}`];

@@ -79,3 +79,25 @@ test("a basketball card reads like a football card: player, release, parallel pi
     "3. (card_index 2) Victor Wembanyama | 2023-24 Panini Prizm Basketball #136 | Base | San Antonio Spurs | rookie | parallel Silver Prizm (suggested, confirm it) | not sure, check the alternatives | 2 alternatives | no price yet | review needed: parallel unconfirmed",
   );
 });
+
+test("a wrestling card reads like a football card: ring name, release, brand, open parallel, no price", () => {
+  const card = {
+    name: "Cody Rhodes",
+    tcg: "wrestling",
+    card_id: "wr-3b1-7e",
+    set: { name: "2023 Panini Prizm WWE", number: "88" },
+    season: "2023",
+    subset: "Base",
+    teams: ["SmackDown"],
+    rookie: false,
+    sure: true,
+    parallel: { pick: null, candidates: [{ name: "Silver Prizm", print_run: null }, { name: "Base", print_run: null }], serial_number: null },
+    prices: null,
+    alternatives: [],
+    card_index: 0,
+  };
+  assert.equal(
+    summarizeCard(card, 0, "req_wr"),
+    "1. (card_index 0) Cody Rhodes | 2023 Panini Prizm WWE #88 | Base | SmackDown | parallel unsure: Silver Prizm, Base | no price yet",
+  );
+});
