@@ -381,6 +381,37 @@
             },
             "description": "Send a base64 JPEG or PNG (card fronts, several per photo work, max 4 MB). Paste the base64 string into the collection variable imageBase64 (for example from: base64 < card.jpg | tr -d '\\n'). tcg=basketball (NBA from Panini and Topps, Panini EuroLeague). Works like football: player, release, season, subset and the suggested parallel; no prices yet."
           }
+        },
+        {
+          "name": "Detect Wrestling cards (base64)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image\": \"{{imageBase64}}\",\n  \"tcg\": \"wrestling\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/detectApi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "detectApi"
+              ]
+            },
+            "description": "Send a base64 JPEG or PNG (card fronts, several per photo work, max 4 MB). Paste the base64 string into the collection variable imageBase64 (for example from: base64 < card.jpg | tr -d '\\n'). tcg=wrestling (WWE cards from Topps 2025-2026 and Panini 2022-2024). Works like football: the player is the ring name, teams the brand (Raw, SmackDown, NXT, Legend), season the printed year; release, subset and the suggested parallel; no prices yet."
+          }
         }
       ]
     },
@@ -729,6 +760,37 @@
           }
         },
         {
+          "name": "Detect Wrestling cards (image_url)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image_url\": \"{{imageUrl}}\",\n  \"tcg\": \"wrestling\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/detectApi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "detectApi"
+              ]
+            },
+            "description": "Alternative input: a public https URL to a JPEG or PNG (card fronts, several per photo work, max 4 MB), fetched by the API. Set the collection variable imageUrl. tcg=wrestling (WWE cards from Topps 2025-2026 and Panini 2022-2024). Works like football: the player is the ring name, teams the brand (Raw, SmackDown, NXT, Legend), season the printed year; release, subset and the suggested parallel; no prices yet."
+          }
+        },
+        {
           "name": "Stream Pokémon cards as Server-Sent Events (image URL)",
           "request": {
             "method": "POST",
@@ -915,6 +977,38 @@
               ]
             },
             "description": "Like football: text only, the player with optional set or season words. No language, no prices yet. Each result has a ref for the lookup (GET /cardsApi/cards/basketball/{card_id}?ref=...)."
+          }
+        },
+        {
+          "name": "Search wrestling cards",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tcg\": \"wrestling\",\n  \"q\": \"rhea ripley chrome 2025\",\n  \"limit\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cardsApi/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cardsApi",
+                "search"
+              ]
+            },
+            "description": "Like football: text only, the wrestler (ring name) with optional set or year words. No language, no prices yet. Each result has a ref for the lookup (GET /cardsApi/cards/wrestling/{card_id}?ref=...)."
           }
         },
         {

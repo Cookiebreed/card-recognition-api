@@ -5,9 +5,9 @@ Usage:
     python3 stream.py <image_url> [tcg]
 
     image_url: public https link to a JPEG or PNG
-    tcg:       pokemon (default), onepiece, lorcana, yugioh, magic, star_wars_unlimited, digimon, cyberpunk, riftbound, football, basketball
+    tcg:       pokemon (default), onepiece, lorcana, yugioh, magic, star_wars_unlimited, digimon, cyberpunk, riftbound, football, basketball, wrestling
 
-Streaming helps with binder pages (all nine trading card games, football and basketball).
+Streaming helps with binder pages (all nine trading card games, football, basketball and wrestling).
 
 Uses NEOSATOSHI_API_KEY, or the public demo key (10 detections per day per network).
 Only dependency: requests (pip install requests).
