@@ -43,7 +43,7 @@ test("lists all tools", async () => {
   assert.match(tools.find((t) => t.name === "get_card").description, /0\.5 credits/);
   const rec = tools.find((t) => t.name === "recognize_cards");
   assert.match(rec.description, /demo key/);
-  assert.deepEqual(rec.inputSchema.properties.tcg.enum, ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "riftbound", "football", "basketball", "wrestling"]);
+  assert.deepEqual(rec.inputSchema.properties.tcg.enum, ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "riftbound", "football", "basketball", "wrestling", "american_football"]);
   assert.match(rec.description, /football/);
   assert.ok(tools.find((t) => t.name === "get_card").inputSchema.properties.ref, "get_card takes the football ref");
 });
@@ -355,15 +355,96 @@ test("list_supported_games and the tool descriptions name wrestling like basketb
   const text = res.content[0].text;
   assert.match(text, /Wrestling cards: WWE, Topps and Panini: tcg="wrestling", languages none .*cards per photo: several/);
   assert.match(text, /Wrestling: .*wr-.*ring name.*not AEW, Slam Attax, older Topps or WWF/);
-  assert.match(text, /5 football, basketball or wrestling photos in progress per key/);
+  assert.match(text, /5 football, basketball, wrestling or American football photos in progress per key/);
   const { tools } = await client.listTools();
   const desc = (n) => tools.find((t) => t.name === n).description;
   assert.match(desc("recognize_cards"), /tcg "wrestling"/);
-  assert.match(desc("recognize_cards"), /football, basketball and wrestling also SGC/);
+  assert.match(desc("recognize_cards"), /football, basketball, wrestling and American football also SGC/);
   assert.match(desc("search_cards"), /rhea ripley chrome 2025/);
-  assert.match(desc("get_card"), /Football, basketball and wrestling: pass the ref/);
-  assert.match(desc("export_cards"), /wrestling detections cannot be exported/);
+  assert.match(desc("get_card"), /Football, basketball, wrestling and American football: pass the ref/);
+  assert.match(desc("export_cards"), /wrestling and American football detections cannot be exported/);
   assert.match(tools.find((t) => t.name === "get_card").inputSchema.properties.card_id.description, /wrestling: wr-/);
+});
+
+// American football works like wrestling (same recognizer family and response shape, card_id af-...): teams the NFL team
+// or the college as printed, season the printed year, league "NCAA" only on a college card inside an NFL release. The
+// values are illustrative; the search shape matches a real answer of 2026-12-20.
+const nflCard = {
+  name: "Patrick Mahomes II",
+  tcg: "american_football",
+  card_id: "af-n06-7h",
+  set: { id: "panini-prizm-2017", name: "2017 Panini Prizm Football", number: "269" },
+  season: "2017",
+  subset: "Rookie Prizm",
+  teams: ["Kansas City Chiefs"],
+  rookie: true,
+  card_type: "player",
+  sure: true,
+  score: 6.1,
+  parallel: {
+    pick: { name: "Silver Prizm", print_run: null },
+    sure: true,
+    candidates: [
+      { name: "Silver Prizm", print_run: null },
+      { name: "Base", print_run: null },
+      { name: "Red White and Blue Prizm", print_run: null },
+    ],
+    serial_number: null,
+  },
+  prices: null,
+  images: { small: null, large: null },
+  alternatives: [],
+  graded: { grader: "SGC", grade: "10", cert_number: "1234567", label: null },
+  card_index: 0,
+};
+
+test("recognize_cards american_football: sends tcg american_football and summarizes it like a football card", async () => {
+  const calls = [];
+  const resp = { request_id: "req_af1", count: 1, cards: [nflCard], credits: { remaining: 50 } };
+  const client = await connect({ NEOSATOSHI_API_KEY: "k_123456789" }, fakeFetch(200, resp, calls));
+  const res = await client.callTool({ name: "recognize_cards", arguments: { image_path: img, tcg: "american_football" } });
+  assert.equal(res.isError, undefined);
+  assert.deepEqual(JSON.parse(calls[0].init.body), { tcg: "american_football", image: JPEG.toString("base64") });
+  const line = res.content[0].text.split("\n")[1];
+  assert.match(line, /Patrick Mahomes II \| 2017 Panini Prizm Football #269 \| Rookie Prizm \| Kansas City Chiefs \| rookie \| parallel Silver Prizm \(suggested, confirm it\)/);
+  assert.match(line, /graded SGC 10/);
+  assert.match(line, /no price yet/);
+  assert.doesNotMatch(line, /NCAA|Cardmarket/);
+});
+
+test("recognize_cards american_football: the 4 MB cap applies like football", async () => {
+  const calls = [];
+  const big = path.join(dir, "big-af.jpg");
+  fs.writeFileSync(big, Buffer.concat([JPEG, Buffer.alloc(4 * 1024 * 1024)]));
+  const client = await connect({}, fakeFetch(200, { cards: [] }, calls));
+  const res = await client.callTool({ name: "recognize_cards", arguments: { image_path: big, tcg: "american_football" } });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /larger than 4 MB/);
+  assert.equal(calls.length, 0);
+});
+
+test("american_football search and lookup: q only, then get_card with the ref", async () => {
+  const calls = [];
+  const client = await connect({ NEOSATOSHI_API_KEY: "k_123456789" }, fakeFetch(200, { results: [{ card_id: "af-n06-7h", ref: "abc.def" }] }, calls));
+  await client.callTool({ name: "search_cards", arguments: { tcg: "american_football", q: "mahomes prizm 2017" } });
+  assert.deepEqual(JSON.parse(calls[0].init.body), { tcg: "american_football", q: "mahomes prizm 2017" });
+  await client.callTool({ name: "get_card", arguments: { tcg: "american_football", card_id: "af-n06-7h", ref: "tqdxpn.Ab_-x" } });
+  assert.equal(calls[1].url, `${CARDS_API_BASE}/cards/american_football/af-n06-7h?ref=tqdxpn.Ab_-x`);
+});
+
+test("list_supported_games and the tool descriptions name American football like wrestling", async () => {
+  const client = await connect({}, fakeFetch(200, sample, []));
+  const res = await client.callTool({ name: "list_supported_games", arguments: {} });
+  const text = res.content[0].text;
+  assert.match(text, /American football cards \(NFL\): Panini, Topps and Bowman: tcg="american_football", languages none .*cards per photo: several/);
+  assert.match(text, /American football: .*af-.*league "NCAA".*not XFL or CFL/);
+  const { tools } = await client.listTools();
+  const desc = (n) => tools.find((t) => t.name === n).description;
+  assert.match(desc("recognize_cards"), /tcg "american_football"/);
+  assert.match(desc("search_cards"), /mahomes prizm 2017/);
+  assert.match(desc("export_cards"), /American football detections cannot be exported/);
+  assert.match(tools.find((t) => t.name === "get_card").inputSchema.properties.card_id.description, /American football: af-/);
+  assert.doesNotMatch(desc("recognize_cards"), /\bFootball \(NFL\)/);
 });
 
 // Digimon card shape from the OpenAPI lookup example (GET /cardsApi/cards/digimon/dg-BT1-025_P1), shortened.
@@ -684,7 +765,7 @@ test("search_cards and get_card do not offer riftbound and refuse it without a c
   const { tools } = await client.listTools();
   for (const name of ["search_cards", "get_card"]) {
     const t = tools.find((x) => x.name === name);
-    assert.deepEqual(t.inputSchema.properties.tcg.enum, ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "football", "basketball", "wrestling"]);
+    assert.deepEqual(t.inputSchema.properties.tcg.enum, ["pokemon", "onepiece", "lorcana", "yugioh", "magic", "star_wars_unlimited", "digimon", "cyberpunk", "football", "basketball", "wrestling", "american_football"]);
     assert.match(t.description, /Not for Riftbound/);
   }
   assert.match(tools.find((x) => x.name === "correct_card").description, /Riftbound detections cannot be corrected/);

@@ -101,3 +101,26 @@ test("a wrestling card reads like a football card: ring name, release, brand, op
     "1. (card_index 0) Cody Rhodes | 2023 Panini Prizm WWE #88 | Base | SmackDown | parallel unsure: Silver Prizm, Base | no price yet",
   );
 });
+
+test("an American football college card names its league: NCAA after the college", () => {
+  const card = {
+    name: "Cam Ward",
+    tcg: "american_football",
+    card_id: "af-x12-3q",
+    set: { name: "2025 Panini Donruss Football", number: "301" },
+    season: "2025",
+    subset: "College Legends",
+    teams: ["Miami Hurricanes"],
+    league: "NCAA",
+    rookie: false,
+    sure: false,
+    parallel: { pick: null, candidates: [{ name: "Press Proof Silver", print_run: null }, { name: "Base", print_run: null }], serial_number: null },
+    prices: null,
+    alternatives: [{ card_id: "af-x12-3r" }],
+    card_index: 0,
+  };
+  assert.equal(
+    summarizeCard(card, 0, "req_af"),
+    "1. (card_index 0) Cam Ward | 2025 Panini Donruss Football #301 | College Legends | Miami Hurricanes | NCAA | parallel unsure: Press Proof Silver, Base | not sure, check the alternatives | 1 alternatives | no price yet",
+  );
+});

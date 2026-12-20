@@ -49,13 +49,15 @@ function graded(card: Obj): string | null {
   return `graded ${[g.grader ?? "unknown grader", g.grade].filter(Boolean).join(" ")}`;
 }
 
-/** Football, basketball and wrestling cards: player, release, parallel; no Cardmarket id and no prices. */
+/** Football, basketball, wrestling and American football cards: player, release, parallel; no Cardmarket id and no prices. */
 function summarizeSport(card: Obj, index: number, requestId: string | null): string {
   const set: Obj = card.set ?? {};
   const parts: string[] = [`${lead(card, index)}${card.name ?? "(unknown)"}`];
   if (set.name || set.number) parts.push(`${set.name ?? "set ?"}${set.number ? ` #${set.number}` : ""}`);
   if (card.subset) parts.push(card.subset);
   if (Array.isArray(card.teams) && card.teams.length) parts.push(card.teams.join(", "));
+  // American football: "NCAA" on a college card inside an NFL release; missing on every other card.
+  if (typeof card.league === "string" && card.league) parts.push(card.league);
   if (card.rookie) parts.push("rookie");
   const p: Obj | null | undefined = card.parallel;
   if (p?.pick?.name) parts.push(`parallel ${p.pick.name}${fmtRun(p.pick.print_run)} (suggested, confirm it)`);
